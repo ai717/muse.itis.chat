@@ -112,9 +112,28 @@ function injectFooterLinks(html, isEn = false) {
 
 // ===== Adsterra 广告位（2026-12-18 狗爸爸定版：只上 Native + 300x250 + 728x90，不上 Social Bar / Smartlink）=====
 // 代码从 Adsterra 后台各广告位 Get Code 复制填入下方三个常量；常量为空时不输出该广告位，页面无空占位。
-const ADSTERRA_NATIVE_CODE = ``;   // NativeBanner_1 (32940124)：首页案例网格下方
-const ADSTERRA_728X90_CODE = ``;   // 728x90_1 (32940127)：首页页脚上方，仅桌面端显示（移动端 CSS 隐藏）
-const ADSTERRA_300X250_CODE = ``;  // 300x250_1 (32940128)：详情页正文之后
+const ADSTERRA_NATIVE_CODE = `<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/faa160a31dececf05b16cb8e02ac84a9"></script>
+<div id="container-faa160a31dececf05b16cb8e02ac84a9"></div>`;   // NativeBanner_1 (32940124)：首页案例网格下方
+const ADSTERRA_728X90_CODE = `<script>
+  atOptions = {
+    'key' : 'f43534d760a5cddf3d99fad16b87b4c0',
+    'format' : 'iframe',
+    'height' : 90,
+    'width' : 728,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/f43534d760a5cddf3d99fad16b87b4c0"></script>`;   // 728x90_1 (32940127)：首页页脚上方，仅桌面端显示（移动端 CSS 隐藏）
+const ADSTERRA_300X250_CODE = `<script>
+  atOptions = {
+    'key' : 'c8b9d3c63f904d4dc7baf122f3970720',
+    'format' : 'iframe',
+    'height' : 250,
+    'width' : 300,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/c8b9d3c63f904d4dc7baf122f3970720"></script>`;  // 300x250_1 (32940128)：详情页正文之后
 
 function adSlotHtml(cls, code, label) {
   if (!code || !code.trim()) return '';
