@@ -110,6 +110,34 @@ function injectFooterLinks(html, isEn = false) {
   );
 }
 
+// ===== Adsterra 广告位（2026-12-18 狗爸爸定版：只上 Native + 300x250 + 728x90，不上 Social Bar / Smartlink）=====
+// 代码从 Adsterra 后台各广告位 Get Code 复制填入下方三个常量；常量为空时不输出该广告位，页面无空占位。
+const ADSTERRA_NATIVE_CODE = ``;   // NativeBanner_1 (32940124)：首页案例网格下方
+const ADSTERRA_728X90_CODE = ``;   // 728x90_1 (32940127)：首页页脚上方，仅桌面端显示（移动端 CSS 隐藏）
+const ADSTERRA_300X250_CODE = ``;  // 300x250_1 (32940128)：详情页正文之后
+
+function adSlotHtml(cls, code, label) {
+  if (!code || !code.trim()) return '';
+  return `      <div class="ad-slot ${cls}">\n        <span class="ad-label">${label}</span>\n${code}\n      </div>`;
+}
+
+// 首页广告区：Native + 728x90，插在页脚之前；带标记注释，重复运行只替换不叠加
+function injectAdSlots(html, isEn = false) {
+  const label = isEn ? 'Sponsored' : '广告';
+  const slots = [
+    adSlotHtml('ad-slot-native', ADSTERRA_NATIVE_CODE, label),
+    adSlotHtml('ad-slot-728x90', ADSTERRA_728X90_CODE, label),
+  ].filter(Boolean).join('\n');
+  const block = slots
+    ? `    <!-- ad-slots:start -->\n    <section class="ad-section">\n${slots}\n    </section>\n    <!-- ad-slots:end -->\n\n`
+    : '';
+  if (html.includes('<!-- ad-slots:start -->')) {
+    return html.replace(/    <!-- ad-slots:start -->[\s\S]*?<!-- ad-slots:end -->\n\n?/, block);
+  }
+  if (!block) return html;
+  return html.replace(/(    <!-- 页脚 -->\n)?(    <footer class="site-footer">)/, `${block}$1$2`);
+}
+
 function escapeHtml(str) {
   if (!str) return '';
   return String(str)
@@ -468,7 +496,7 @@ ${GA_SNIPPET}
           </div>
         </div>
       </div>
-    </main>
+${ADSTERRA_300X250_CODE.trim() ? adSlotHtml('ad-slot-300x250', ADSTERRA_300X250_CODE, '广告') + '\n' : ''}    </main>
 
     <footer class="site-footer">
       <div class="footer-content">
@@ -619,6 +647,7 @@ ${FOOTER_LINKS_HTML_ZH}
   indexHtml = injectGA(indexHtml);
   indexHtml = injectPaginationPlaceholder(indexHtml);
   indexHtml = injectFooterLinks(indexHtml, false);
+  indexHtml = injectAdSlots(indexHtml, false);
 
   fs.writeFileSync(path.join(rootDir, 'index.html'), indexHtml);
   console.log('✅ index.html SEO、GA 统计与 Schema 更新完毕');
@@ -725,6 +754,7 @@ ${FOOTER_LINKS_HTML_ZH}
   enIndexHtml = injectGA(enIndexHtml);
   enIndexHtml = injectPaginationPlaceholder(enIndexHtml);
   enIndexHtml = injectFooterLinks(enIndexHtml, true);
+  enIndexHtml = injectAdSlots(enIndexHtml, true);
 
   fs.writeFileSync(path.join(rootDir, 'en', 'index.html'), enIndexHtml);
   console.log('✅ en/index.html SEO、GA 统计、Schema 与预渲染文章卡片更新完毕');
